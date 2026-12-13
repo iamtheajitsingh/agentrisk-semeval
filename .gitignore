@@ -1,0 +1,14 @@
+.venv/
+.model-cache/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+/data/
+/outputs/
+/checkpoints/
+*.zip
+*.pt
+*.safetensors
+*.joblib
