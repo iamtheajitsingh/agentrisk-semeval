@@ -1,0 +1,12 @@
+{
+  "batch": 1,
+  "accum": 8,
+  "length": 128,
+  "lr": 2E-05,
+  "epochs": 1,
+  "decay": 0.01,
+  "warmup": 0.1,
+  "weight": 0.5,
+  "dropout": 0.1,
+  "checkpointing": false
+}

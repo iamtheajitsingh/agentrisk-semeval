@@ -1,0 +1,1 @@
+{"batch":1,"accum":8,"length":256,"lr":0.00002,"epochs":5,"decay":0.01,"warmup":0.1,"weight":0.5,"dropout":0.1,"checkpointing":false}

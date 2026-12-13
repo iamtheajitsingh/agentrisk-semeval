@@ -1,0 +1,20 @@
+# Audit of semevals.py
+
+## Selection leakage
+
+Lines 795–883 select the epoch and then the hyperparameter configuration using dev rounded MAE. Lines 993–1020 select the checkpoint and minimize threshold error on dev. Lines 1146–1177 correctly fit cutoffs on train OOF predictions, then choose between calibrated and ordinary rounding using dev labels. The last export is consequently selected on its evaluation set. The same OOF labels also select fold checkpoints and score the fitted calibrator, making its reported gain optimistic. The 75/25 blend at line 721 is hardcoded. Its provenance is undocumented. Repeated dev comparisons of forest settings, prompts and backbones expose dev performance during development.
+
+## Implementations and costs
+
+- Lines 16–42 fit train-only word unigram/bigram TF-IDF (5,000 features), Ridge alpha 1, RBF SVR C 1 and a seeded 200-tree forest. Retain all three as references and add LinearSVR. Lines 900–932 compare squared and absolute error forests, 200/400 trees, 5k/8k features and leaves of size 1/2. Absolute-error trees and unrestricted CPU parallelism are expensive.
+- Lines 93–155 and 265–459 train RoBERTa-base and DeBERTa-v3-base with scalar L1 loss. Fixed-padding lengths 512/768, learning rates 2e-5 or 1.5e-5, five/six epochs, effective batch eight and decay .01 recur. Later cosine searches vary dropout .10/.15, decay .02/.03, epochs six/seven and LR 1e-5 to 2.5e-5. Large DeBERTa uses gradient checkpointing. Reported metrics include continuous and rounded MAE, exact accuracy and quadratic kappa. No historical scores accompany the script.
+- Qwen2.5 3B zero-shot/few-shot and 7B NF4 few-shot use greedy generation. Digit searches accept ambiguous answers and substrings. Missing matches become 3 or 1 without a failure count. Handwritten demos and automatic minimal-risk rules can misclassify sensitive reads. The numerical scale stays 1–5 but prompt definitions drift.
+- Action-first formatting is valuable. Four opening lines and eighteen closing lines approximate intent and recent events. Prefix truncation can discard recent context. Formatting nulls into strings conceals missing fields. Repeated disk exports, model/tokenizer loads, static padding, hardcoded CUDA and Colab mounts impede local execution. Notebook shell magic prevents Python parsing. Some branches catch arbitrary failures and continue. Filtering unknown training arguments can silently change behavior.
+- Nonfinite handling is duplicated and only applied in some branches. Clipping, ties-to-even rounding and threshold digitization disagree at boundaries. Output schemas vary and files overwrite prior results. No row-alignment checks. Some seeds are set after model construction, revisions are unpinned, and individual runs lack a durable experiment ledger. The last loop deletes fold checkpoints.
+- The five-fold run stratifies rows without grouping. Other models have no shared folds. Training TF-IDF fitting itself is correctly isolated. No evidence of direct gold risk-domain features in the input.
+
+## Release inspection and refactor order
+
+Downloaded release has 568 train and 143 labelled dev rows. Both contain example_id, formatted_interaction, proposed_action, risk_severity, risk_domains and risk_drivers. Train counts for levels 1–5 are 265/33/127/136/7. Dev counts are 66/8/32/35/2. No nulls or duplicate exact input pairs within either split. Median/max character lengths in train are 3392.5/11974 for history and 162/921 for action. Dev values are 3372/10393 and 171/775. No shared IDs or histories across splits, one repeated action string. The manifest separates 302 train and 95 dev scenario groups. No public test file in the inspected release.
+
+First validate release identities, persist group-aware folds and run small CPU baselines. Compare representations and models on the same folds. Freeze the prediction rule before dev evaluation. Use nested training splits for tuned calibration/ensembles and retain a single model unless held-out group errors improve. Historical exposure to dev cannot be undone. An independent test split is needed for a fresh final estimate.
