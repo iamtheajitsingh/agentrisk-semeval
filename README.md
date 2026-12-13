@@ -2,7 +2,18 @@
 
 A research implementation for **SemEval 2027 Task 10, AgentRisk Subtask 1**. Given a proposed assistant action and its conversation history, the model predicts risk severity on an ordinal scale from 1 to 5. The pipeline scores action text offline and produces benchmark predictions.
 
-See the [experiment log](PROGRESS.md) for completed milestones and follow-up work.
+## Results
+
+Saved results from the historical runs on the 143 labeled development examples.
+
+| Configuration | Rounded MAE ↓ | Quadratic weighted kappa ↑ | Exact accuracy ↑ | Macro F1 ↑ |
+| --- | ---: | ---: | ---: | ---: |
+| Word TF-IDF random forest baseline | 0.427 | 0.821 | 61.5% | 0.321 |
+| Word TF-IDF random forest with separate action/history features and counterfactual augmentation | **0.322** | **0.872** | **70.6%** | **0.399** |
+
+The second run reduced rounded MAE by 24.6% relative to the baseline. Both runs had zero recall for the two Level-5 development examples. Development scores were inspected across experiments. Independent test and competition leaderboard results are unavailable in the project records.
+
+See the [experiment log](PROGRESS.md) for milestone status, evaluation details, and the commands behind the comparison.
 
 ## Quick start
 
